@@ -7,7 +7,7 @@ import kotlin.io.path.div
 import kotlin.io.path.readLines
 
 
-fun connectBoxes(boxes: List<Point3>): Long {
+fun connectBoxes(boxes: List<Point3>): Pair<Long, Long> {
     // map from box # to circuit #
     // starts out as [0, 1, 2, 3, 4, ...] because each is its own circuit
     val boxToCircuit = Array(boxes.size) { it }
@@ -20,8 +20,9 @@ fun connectBoxes(boxes: List<Point3>): Long {
             else (boxes[i] - boxes[j]).sq()
         }
     }
+    var lastConnected = 0 to 0
 
-    repeat(1000) {
+    fun connect() {
         // find closest pair of boxes
         val a = neighbors.indices.minBy { i ->
             val j = neighbors[i]
@@ -47,9 +48,14 @@ fun connectBoxes(boxes: List<Point3>): Long {
                 else (boxes[i] - boxes[j]).sq()
             }
         }
+        lastConnected = a to b
     }
 
-    return boxToCircuit
+    repeat(1000) {
+        connect()
+    }
+
+    val partOne = boxToCircuit
         .groupingBy { it }
         .eachCount()
         .values
@@ -57,6 +63,15 @@ fun connectBoxes(boxes: List<Point3>): Long {
         .take(3)
         .map(Int::toLong)
         .reduce(Long::times)
+
+    while (boxToCircuit.any { it != boxToCircuit[0] }) {
+        connect()
+    }
+    val partTwo = lastConnected.let { (a, b) ->
+        boxes[a].x.toLong() * boxes[b].x.toLong()
+    }
+
+    return partOne to partTwo
 }
 
 
@@ -65,5 +80,7 @@ fun main() = timed {
         val (a, b, c) = line.split(",")
         Point3(a.toInt(), b.toInt(), c.toInt())
     }
-    println("Part one: ${connectBoxes(boxes)}")
+    val (partOne, partTwo) = connectBoxes(boxes)
+    println("Part one: $partOne")
+    println("Part two: $partTwo")
 }
