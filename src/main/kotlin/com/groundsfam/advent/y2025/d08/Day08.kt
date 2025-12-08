@@ -12,15 +12,21 @@ fun connectBoxes(boxes: List<Point3>): Pair<Long, Long> {
     // starts out as [0, 1, 2, 3, 4, ...] because each is its own circuit
     val boxToCircuit = Array(boxes.size) { it }
     // map from box # to previously nearest neighbors' box #s
-    val prevNeighbors = Array(boxes.size) { mutableSetOf(it) }
+    val prevNeighbors = Array(boxes.size) { mutableSetOf<Int>() }
     // map from box # to its current nearest neighbor's box #
-    val neighbors = Array(boxes.size) { i ->
-        boxes.indices.minBy { j ->
-            if (i == j) Long.MAX_VALUE
-            else (boxes[i] - boxes[j]).sq()
-        }
-    }
+    val neighbors = Array(boxes.size) { it }
     var lastConnected = 0 to 0
+
+    // find the next closest neighbor to box #a
+    // and update bookkeeping accordingly
+    fun nextNeighbor(a: Int) {
+        prevNeighbors[a].add(neighbors[a])
+        val b = boxes.indices.minBy { b ->
+            if (b in prevNeighbors[a]) Long.MAX_VALUE
+            else (boxes[a] - boxes[b]).sq()
+        }
+        neighbors[a] = b
+    }
 
     fun connect() {
         // find closest pair of boxes
@@ -40,17 +46,12 @@ fun connectBoxes(boxes: List<Point3>): Pair<Long, Long> {
             }
         }
         // update nearest neighbor bookkeeping
-        prevNeighbors[a].add(b)
-        prevNeighbors[b].add(a)
-        listOf(a, b).forEach { i ->
-            neighbors[i] = boxes.indices.minBy { j ->
-                if (j in prevNeighbors[i]) Long.MAX_VALUE
-                else (boxes[i] - boxes[j]).sq()
-            }
-        }
+        listOf(a, b).forEach(::nextNeighbor)
         lastConnected = a to b
     }
 
+    // initialize to non-self neighbors
+    boxes.indices.forEach(::nextNeighbor)
     repeat(1000) {
         connect()
     }
