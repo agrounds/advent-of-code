@@ -58,3 +58,8 @@ operator fun Point3.get(i: Int) = when (i) {
     2 -> z
     else -> throw RuntimeException("Cannot get index $i of $this")
 }
+
+fun Point3.sq(): Long =
+    x.toLong() * x.toLong() +
+            y.toLong() * y.toLong() +
+            z.toLong() * z.toLong()
