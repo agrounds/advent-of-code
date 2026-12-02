@@ -10,20 +10,20 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- version of kotlin in the compiled artifact -->
-        <kotlin.version>2.1.0</kotlin.version>
+        <kotlin.version>2.5.0</kotlin.version>
         <!-- tell the IntelliJ compiler what kotlin language version to use -->
-        <kotlin.compiler.languageVersion>2.1</kotlin.compiler.languageVersion>
+        <kotlin.compiler.languageVersion>2.5</kotlin.compiler.languageVersion>
         <!-- tell the IntelliJ compiler what kotlin API version to use -->
-        <kotlin.compiler.apiVersion>2.1</kotlin.compiler.apiVersion>
+        <kotlin.compiler.apiVersion>2.5</kotlin.compiler.apiVersion>
         <!-- tell the IntelliJ compiler what JVM version to target -->
-        <kotlin.compiler.jvmTarget>17</kotlin.compiler.jvmTarget>
+        <kotlin.compiler.jvmTarget>25</kotlin.compiler.jvmTarget>
         <!-- enable incremental compilation (experimental) -->
         <kotlin.compiler.incremental>true</kotlin.compiler.incremental>
 
         <!-- dependency versions -->
-        <kotlinx-serialization.version>1.7.3</kotlinx-serialization.version>
-        <apache-commons.version>3.20.0</apache-commons.version>
-        <kotest.version>5.9.1</kotest.version>
+        <kotlinx-serialization.version>1.13.0</kotlinx-serialization.version>
+        <apache-commons.version>3.22.0</apache-commons.version>
+        <kotest.version>6.2.7</kotest.version>
     </properties>
 
     <dependencies>
