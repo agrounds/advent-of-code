@@ -24,6 +24,21 @@ fun LongRange.rangeUnion(that: LongRange): LongRange? =
         null
     }
 
+fun IntRange.except(that: IntRange): List<IntRange> = when {
+    this.first in that ->
+        if (this.last in that) emptyList()
+        else listOf((that.last + 1)..this.last)
+
+    this.last in that ->
+        listOf(this.first until that.first)
+
+    that.first in this -> // also implies that.last in this
+        listOf(this.first until that.first, (that.last + 1)..this.last)
+
+    else -> // no intersection
+        listOf(this)
+}
+
 fun LongRange.except(that: LongRange): List<LongRange> = when {
     this.first in that ->
         if (this.last in that) emptyList()
