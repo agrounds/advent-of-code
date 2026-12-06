@@ -2,6 +2,11 @@ package com.groundsfam.advent.y2026.d06
 
 import com.groundsfam.advent.DATAPATH
 import com.groundsfam.advent.grids.Grid
+import com.groundsfam.advent.grids.flipY
+import com.groundsfam.advent.grids.pointOfFirst
+import com.groundsfam.advent.grids.toGrid
+import com.groundsfam.advent.grids.turnCw
+import com.groundsfam.advent.points.Point
 import com.groundsfam.advent.timed
 import kotlin.io.path.div
 import kotlin.io.path.readLines
@@ -38,11 +43,11 @@ fun parseGraph(lines: List<String>): Graph {
 }
 
 fun toGrid(g: Graph): Grid<Int> {
-    val grid = mutableListOf<MutableList<Int>>()
+    val grid = mutableListOf<List<Int>>()
     val corner = g.nodes().first { g.adjacents(it).size == 2 }
     val cornerAdj = g.adjacents(corner).toList()
 
-    fun findEdge(i: Int): MutableList<Int> {
+    fun findEdge(i: Int): List<Int> {
         val edge = mutableListOf(corner)
         var next: Int? = cornerAdj[i]
         while (next != null) {
@@ -72,7 +77,40 @@ fun toGrid(g: Graph): Grid<Int> {
         grid.add(row)
     }
 
-    return Grid(grid)
+    return grid.toGrid()
+}
+
+// constraints:
+//   1 is at (47,30)
+//   2 is at (29,59)
+//   3 is at (56,35)
+// so  p2-p1 = (-18,29)
+// and p3-p2 = (27,-24)
+fun orient(grid: Grid<Int>): Grid<Int> {
+    var grid = grid
+    fun isOriented(): Boolean {
+        val p1 = grid.pointOfFirst { it == 1 }
+        val p2 = grid.pointOfFirst { it == 2 }
+        val p3 = grid.pointOfFirst { it == 3 }
+        return p2 - p1 == Point(-18, 29)
+            && p3 - p2 == Point(27, -24)
+    }
+
+    // to orient, try rotating three times
+    if (isOriented()) return grid
+    repeat(3) {
+        grid = grid.turnCw()
+        if (isOriented()) return grid
+    }
+    // if that doesn't work, have to flip
+    // and then rotate again
+    grid = grid.flipY()
+    if (isOriented()) return grid
+    repeat(3) {
+        grid = grid.turnCw()
+        if (isOriented()) return grid
+    }
+    throw RuntimeException("Cannot orient grid")
 }
 
 fun main() = timed {
@@ -81,4 +119,8 @@ fun main() = timed {
     val grid = toGrid(graph)
     grid[grid.numRows / 2][grid.numCols / 2]
         .also { println("Part one: $it") }
+    val oriented = orient(grid)
+    val offset = Point(47, 30) - oriented.pointOfFirst { it == 1 }
+    val coords2026 = oriented.pointOfFirst { it == 2026 } + offset
+    println("Part two: ${coords2026.x},${coords2026.y}")
 }

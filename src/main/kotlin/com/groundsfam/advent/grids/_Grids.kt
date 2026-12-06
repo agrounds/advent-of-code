@@ -11,6 +11,15 @@ import kotlin.io.path.useLines
 fun <T> Grid<T>.copy() = this.toGrid()
 fun <T> List<List<T>>.toGrid() = Grid(this.mapTo(mutableListOf()) { it.toMutableList() })
 
+fun <T> Grid<T>.turnCw(): Grid<T> = Grid(numCols, numRows) { (x, y) ->
+    this[Point(y, numCols - 1 - x)]
+}
+
+// flip across a vertical line (think y axis)
+fun <T> Grid<T>.flipY(): Grid<T> = Grid(numRows, numCols) { (x, y) ->
+    this[Point(numRows - 1 - x, y)]
+}
+
 operator fun <T> Grid<T>.contains(p: Point): Boolean =
     (p.x in 0 until numCols) && (p.y in 0 until numRows)
 
